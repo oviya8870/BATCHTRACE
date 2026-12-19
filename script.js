@@ -24,6 +24,7 @@ async function loadLogs() {
     }
 }
 
+// Dashboard statistics
 function updateDashboard() {
     const total = allLogs.length;
     const success = allLogs.filter(log => log.status === "Success").length;
@@ -36,6 +37,7 @@ function updateDashboard() {
     document.getElementById("alerts").textContent = alerts;
 }
 
+// Login records table
 function renderLogs() {
     const search = document.getElementById("searchInput")
         .value.toLowerCase();
@@ -55,41 +57,54 @@ function renderLogs() {
 
     table.innerHTML = filteredLogs.map(log => `
         <tr>
-            <td>${log.id}</td>
-            <td>${log.user}</td>
-            <td>${log.location}</td>
-            <td>${log.hour}:00</td>
-            <td>${log.status}</td>
-            <td>${log.device}</td>
-            <td>${log.risk_score}</td>
-            <td class="${log.risk_level.toLowerCase()}">
-                ${log.risk_level}
+            <td>${escapeHTML(log.id)}</td>
+            <td>${escapeHTML(log.user)}</td>
+            <td>${escapeHTML(log.location)}</td>
+            <td>${escapeHTML(log.hour)}:00</td>
+            <td>${escapeHTML(log.status)}</td>
+            <td>${escapeHTML(log.device)}</td>
+            <td>${escapeHTML(log.risk_score)}</td>
+            <td class="${escapeHTML(log.risk_level.toLowerCase())}">
+                ${escapeHTML(log.risk_level)}
             </td>
         </tr>
     `).join("");
 }
 
+// Security alerts
 function renderAlerts() {
     const alertList = document.getElementById("alertList");
 
     const suspiciousLogs = allLogs.filter(log => log.detected);
 
     if (suspiciousLogs.length === 0) {
-        alertList.innerHTML = "<p>No suspicious activities detected.</p>";
+        alertList.textContent = "No suspicious activities detected.";
         return;
     }
 
     alertList.innerHTML = suspiciousLogs.map(log => `
         <div class="alert-item">
-            <strong>High Risk Alert - ${log.user}</strong>
-            <p>Location: ${log.location}</p>
-            <p>Time: ${log.hour}:00</p>
-            <p>Risk Score: ${log.risk_score}/100</p>
-            <p>Reason: ${log.reasons.join(", ")}</p>
+            <strong>High Risk Alert - ${escapeHTML(log.user)}</strong>
+            <p>Location: ${escapeHTML(log.location)}</p>
+            <p>Time: ${escapeHTML(log.hour)}:00</p>
+            <p>Risk Score: ${escapeHTML(log.risk_score)}/100</p>
+            <p>Reason: ${escapeHTML((log.reasons || []).join(", "))}</p>
         </div>
     `).join("");
 }
 
+// Safe HTML text conversion
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// Model evaluation
 function evaluateModel() {
     let tp = 0;
     let tn = 0;
@@ -112,6 +127,7 @@ function evaluateModel() {
     });
 
     const total = tp + tn + fp + fn;
+
     const accuracy = total > 0
         ? ((tp + tn) / total * 100).toFixed(1)
         : "0.0";
@@ -123,6 +139,7 @@ function evaluateModel() {
     document.getElementById("accuracy").textContent = accuracy + "%";
 }
 
+// Test login attempt
 document.getElementById("testForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -143,6 +160,7 @@ document.getElementById("testForm").addEventListener("submit", async function(ev
     };
 
     const resultBox = document.getElementById("testResult");
+
     resultBox.textContent = "Analyzing login attempt...";
 
     try {
@@ -161,30 +179,44 @@ document.getElementById("testForm").addEventListener("submit", async function(ev
         const results = await response.json();
         const result = results[0];
 
-        resultBox.innerHTML = `
-            <h3>Analysis Result</h3>
-            <p><strong>User:</strong> ${result.user}</p>
-            <p><strong>Risk Score:</strong> ${result.risk_score}/100</p>
-            <p><strong>Risk Level:</strong>
-                <span class="${result.risk_level.toLowerCase()}">
-                    ${result.risk_level}
-                </span>
-            </p>
-            <p><strong>Suspicious Activity:</strong>
-                ${result.detected ? "Yes" : "No"}
-            </p>
-            <p><strong>Reasons:</strong>
-                ${result.reasons.length > 0
-                    ? result.reasons.join(", ")
-                    : "No unusual activity found"}
-            </p>
-        `;
+        // Build result safely without inserting user input as HTML
+        resultBox.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Analysis Result";
+
+        const details = [
+            ["User", result.user],
+            ["Risk Score", result.risk_score + "/100"],
+            ["Risk Level", result.risk_level],
+            ["Suspicious Activity", result.detected ? "Yes" : "No"],
+            ["Reasons", (result.reasons || []).join(", ") || "No unusual activity found"]
+        ];
+
+        resultBox.appendChild(heading);
+
+        details.forEach(([label, value]) => {
+            const paragraph = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+            paragraph.appendChild(strong);
+            paragraph.appendChild(document.createTextNode(String(value)));
+
+            resultBox.appendChild(paragraph);
+        });
 
     } catch (error) {
         resultBox.textContent =
             "Unable to analyze. Please check whether the Python server is running.";
+
         console.error(error);
     }
 });
 
+// Search event
+document.getElementById("searchInput").addEventListener("input", renderLogs);
+
+// Load application data
 loadLogs();
+
