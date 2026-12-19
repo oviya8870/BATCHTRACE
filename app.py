@@ -73,10 +73,10 @@ class BatchTraceServer(SimpleHTTPRequestHandler):
             results = [analyze_log(log) for log in data]
             self.send_json(results)
         else:
-            self.send_error(404)
+            import os
 
 print("BATCHTRACE Server Started!")
-print("Open http://localhost:8000")
 
-server = HTTPServer(("localhost", 8000), BatchTraceServer)
+PORT = int(os.environ.get("PORT", 8000))
+server = HTTPServer(("0.0.0.0", PORT), BatchTraceServer)
 server.serve_forever()
