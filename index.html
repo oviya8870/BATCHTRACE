@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BATCHTRACE | Cybersecurity Monitor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>BATCHTRACE</h1>
+        <p>Cybercrime Log Anomaly Detector</p>
+    </div>
+    <span class="live-status">● SYSTEM ONLINE</span>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h2>Security Dashboard</h2>
+        <p>Monitor login activity and identify suspicious access attempts.</p>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <p>Total Login Records</p>
+            <h2 id="total">0</h2>
+        </div>
+        <div class="stat-card">
+            <p>Successful Logins</p>
+            <h2 id="success">0</h2>
+        </div>
+        <div class="stat-card">
+            <p>Failed Logins</p>
+            <h2 id="failed">0</h2>
+        </div>
+        <div class="stat-card danger">
+            <p>Suspicious Activities</p>
+            <h2 id="alerts">0</h2>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Login Activity Records</h2>
+        <input type="text" id="searchInput"
+               placeholder="Search by user or location..."
+               oninput="renderLogs()">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Location</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Device</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                    </tr>
+                </thead>
+                <tbody id="logTable">
+                    <tr><td colspan="8">Loading records...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Security Alerts</h2>
+        <div id="alertList">
+            Loading alerts...
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Model Evaluation</h2>
+        <p class="description">
+            Evaluation using the expected labels in our synthetic login dataset.
+        </p>
+
+        <div class="evaluation-grid">
+            <div class="evaluation-card">
+                <p>True Positives (TP)</p>
+                <h3 id="tp">0</h3>
+            </div>
+            <div class="evaluation-card">
+                <p>True Negatives (TN)</p>
+                <h3 id="tn">0</h3>
+            </div>
+            <div class="evaluation-card">
+                <p>False Positives (FP)</p>
+                <h3 id="fp">0</h3>
+            </div>
+            <div class="evaluation-card">
+                <p>False Negatives (FN)</p>
+                <h3 id="fn">0</h3>
+            </div>
+        </div>
+
+        <div class="accuracy-box">
+            <p>Accuracy on this synthetic dataset</p>
+            <h2 id="accuracy">0%</h2>
+        </div>
+
+        <p class="note">
+            Note: This result is based only on our small synthetic dataset.
+            It does not represent real-world detection accuracy.
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2>Test a Login Attempt</h2>
+        <p class="description">
+            Enter sample login details to check their risk score.
+        </p>
+
+        <form id="testForm">
+            <label>User Name</label>
+            <input type="text" id="testUser" placeholder="Example: Rahul" required>
+
+            <label>Location</label>
+            <input type="text" id="testLocation" placeholder="Example: Chennai" required>
+
+            <label>Login Hour (0–23)</label>
+            <input type="number" id="testHour" min="0" max="23" required>
+
+            <label>Login Status</label>
+            <select id="testStatus">
+                <option value="Success">Success</option>
+                <option value="Failed">Failed</option>
+            </select>
+
+            <label>Device</label>
+            <select id="testDevice">
+                <option value="Laptop">Laptop</option>
+                <option value="Mobile">Mobile</option>
+                <option value="Unknown">Unknown</option>
+            </select>
+
+            <button type="submit">Analyze Login</button>
+        </form>
+
+        <div id="testResult" class="test-result">
+            Your analysis result will appear here.
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>BATCHTRACE | FOR04 - Cybercrime Log Anomaly Detector</p>
+    <p>Educational prototype using synthetic login data.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
