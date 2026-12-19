@@ -1,6 +1,7 @@
 
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import json
+import os
 
 # BATCHTRACE - FOR04 Cybercrime Log Anomaly Detector
 
@@ -50,6 +51,7 @@ def analyze_log(log):
         "detected": score >= 60
     }
 
+
 class BatchTraceServer(SimpleHTTPRequestHandler):
 
     def send_json(self, data):
@@ -73,7 +75,8 @@ class BatchTraceServer(SimpleHTTPRequestHandler):
             results = [analyze_log(log) for log in data]
             self.send_json(results)
         else:
-            import os
+            self.send_error(404)
+
 
 print("BATCHTRACE Server Started!")
 
